@@ -33,7 +33,7 @@ Version:
 - [ ] Local node (chain ID 713714)
 - [ ] Unknown
 
-RPC endpoint, if not the default public endpoint:
+RPC endpoint, if not the default public endpoint (remove any API key or token from the URL):
 
 **Expected EVM behavior**
 What did you expect, and where does that expectation come from? For example, the library docs, an EIP, or the same code on another EVM network.
