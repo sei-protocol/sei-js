@@ -7,7 +7,7 @@ assignees: ""
 
 ---
 
-Check the [EVM parity matrix](https://docs.sei.io/evm/sei-js/evm-parity) first. Workflows marked **Network-limited** there are intentional Sei differences, and the matrix links to the page that explains each one.
+Check the [EVM parity matrix](https://docs.sei.io/evm/sei-js/evm-parity) first. Its network differences and the workflows marked **Network-limited** are intentional Sei behavior, and the matrix links to the page that explains each one.
 
 **Library or tool**
 Which library, wallet connector, JSON-RPC method, template, or docs page is involved? Include its version.
@@ -50,10 +50,10 @@ Paste the relevant error, RPC response, transaction hash, or receipt.
 **Classification**
 If you know it, select one:
 
-- [ ] SDK gap: an `@sei-js` package, template, or docs page needs a change
+- [ ] SDK gap: an `@sei-js` package, template, or package README needs a change
 - [ ] Network issue: the RPC response differs from documented Sei behavior
 - [ ] Upstream issue: the behavior comes from viem, wagmi, ethers, or a wallet
-- [ ] Docs issue: a docs page is wrong or missing
+- [ ] Docs issue: a page on docs.sei.io is wrong or missing
 - [ ] Intentional divergence: Sei documents this difference
 - [ ] Not sure
 

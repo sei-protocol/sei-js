@@ -28,11 +28,11 @@ Before an issue leaves triage, it has:
 
 | Classification | Meaning | Outcome |
 | --- | --- | --- |
-| SDK gap | An `@sei-js` package, template, or sei-js docs page needs a change. | Fix it in this repository, then update the matrix cell in sei-docs. |
+| SDK gap | An `@sei-js` package, template, or package README needs a change. | Fix it in this repository, then update the matrix cell in sei-docs. |
 | Network issue | The RPC response differs from documented Sei behavior. | Transfer the issue to [sei-protocol/sei-chain](https://github.com/sei-protocol/sei-chain/issues). |
 | Upstream issue | The behavior comes from viem, wagmi, ethers, or a wallet. | Link the upstream report and document a workaround. |
-| Docs issue | A sei-docs page is wrong or missing. | Fix it in [sei-protocol/sei-docs](https://github.com/sei-protocol/sei-docs). |
-| Intentional divergence | Sei differs from Ethereum on purpose. | Check that [EVM compatibility](https://docs.sei.io/evm/evm-parity/evm-compatibility) documents it, mark the matrix cell **Network-limited**, and close. |
+| Docs issue | A page on docs.sei.io is wrong or missing. | Fix it in [sei-protocol/sei-docs](https://github.com/sei-protocol/sei-docs). |
+| Intentional divergence | Sei differs from Ethereum on purpose. | Check that [EVM compatibility](https://docs.sei.io/evm/evm-parity/evm-compatibility) documents it, and that the matrix lists it as a network difference or a **Network-limited** cell. Then close. |
 
 ## Aging rules
 
