@@ -144,7 +144,7 @@ const makeTestedPeerVersions = (ethereumAa: string) =>
 		'@wallet-standard/features': '^1.0.3',
 		'@wallet-standard/wallet': '^1.1.0',
 		'@zerodev/sdk': '5.5.7',
-		viem: '2.57.19',
+		viem: '2.58.10',
 		'zksync-sso': '0.2.0'
 	}) as const;
 
@@ -183,7 +183,7 @@ const overriddenTransitivePins = Object.keys(baseSafeOverrides);
 const npmRuntimeOverrides = {
 	...baseSafeOverrides,
 	viem: {
-		ws: '8.21.0'
+		ws: '8.23.1'
 	}
 };
 const npmSafeOverrides = {
@@ -897,8 +897,8 @@ try {
 	assert.equal(npmLock.packages['node_modules/ethjs-unit/node_modules/bn.js']?.version, '4.12.5');
 	assert.equal(npmLock.packages['node_modules/number-to-bn/node_modules/bn.js']?.version, '4.12.5');
 	assertMajor(npmLock.packages['node_modules/bn.js']?.version, '5', 'hoisted bn.js');
-	assert.equal(npmLock.packages['node_modules/ws']?.version, '8.21.0');
-	assert.equal(npmLock.packages['node_modules/viem']?.dependencies?.ws, '8.21.0');
+	assert.equal(npmLock.packages['node_modules/ws']?.version, '8.23.1');
+	assert.equal(npmLock.packages['node_modules/viem']?.dependencies?.ws, '8.23.1');
 	assert.equal(npmLock.packages['node_modules/jayson']?.dependencies?.ws, '^7.5.10');
 	assertMajor(npmLock.packages['node_modules/jayson/node_modules/ws']?.version, '7', 'jayson nested ws');
 	await run(['node', 'check-ssr.mjs'], npmConsumerDir);
