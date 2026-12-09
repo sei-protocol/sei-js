@@ -17,6 +17,7 @@ import {
 import { documentedOverrideBlocks } from './documented-overrides.js';
 import { highestVersion, normalizeNpmViewVersions, parseNpmViewResult } from './dynamic-package-contract.js';
 import { collectDynamicLineVersions, findDynamicLineConflicts, formatDynamicLineConflicts, listDynamicPackageInstallations } from './dynamic-package-lock.js';
+import { scopedOverrideDrift, scopedOverrideProofFailure } from './scoped-override.js';
 
 interface ProcessResult {
 	exitCode: number;
@@ -186,6 +187,10 @@ const npmRuntimeOverrides = {
 		ws: '8.23.1'
 	}
 };
+// Declares `ws@8.21.0`, so an install of it only reaches the override's `ws`
+// if the override takes effect. The tested Viem already declares that `ws`,
+// so the full npm consumer resolves the same version with or without it.
+const overrideProofViem = '2.57.19';
 const npmSafeOverrides = {
 	...npmRuntimeOverrides,
 	'ethjs-unit': {
@@ -874,6 +879,16 @@ try {
 		await mkdir(waivedDir);
 		await writeJson(join(waivedDir, 'package.json'), walletOnlyManifest(tarball, npmRuntimeOverrides));
 		await run(['npm', 'install', '--no-audit', '--no-fund'], waivedDir);
+		const waivedLock = JSON.parse(await readFile(join(waivedDir, 'package-lock.json'), 'utf8')) as PackageLock;
+		// Reported, not asserted: a Viem that moves to a newer `ws` is not a
+		// vulnerability yet, but the exact override would keep applications on the
+		// older one until an advisory reaches it, as `8.21.0` did.
+		const wsOverrideDrift = scopedOverrideDrift(waivedLock.packages, 'viem', 'ws', npmRuntimeOverrides.viem.ws);
+		if (wsOverrideDrift) {
+			reportWaiverProgress(
+				`the wallet-only npm consumer's ${wsOverrideDrift}. Move the viem ws override in packages/sei-global-wallet/README.md and npmRuntimeOverrides in this script to match.`
+			);
+		}
 		await run(
 			[
 				'node',
@@ -885,6 +900,20 @@ try {
 		);
 		assertAuditClean(parseNpmAudit(await run(['npm', 'audit', '--json'], waivedDir, true), 'Waived npm consumer'), 'Waived npm consumer');
 		await assertDeclarationsResolveWithoutOptionalPeers(waivedDir);
+
+		const overrideProofDir = join(temporaryRoot, 'npm-ws-override');
+		await mkdir(overrideProofDir);
+		await writeJson(join(overrideProofDir, 'package.json'), {
+			name: 'sei-global-wallet-ws-override-consumer',
+			private: true,
+			type: 'module',
+			dependencies: { viem: overrideProofViem },
+			overrides: npmRuntimeOverrides
+		});
+		await run(['npm', 'install', '--no-audit', '--no-fund'], overrideProofDir);
+		const overrideProofLock = JSON.parse(await readFile(join(overrideProofDir, 'package-lock.json'), 'utf8')) as PackageLock;
+		const wsOverrideFailure = scopedOverrideProofFailure(overrideProofLock.packages, 'viem', 'ws', npmRuntimeOverrides.viem.ws);
+		assert(!wsOverrideFailure, `The documented viem ws override does not take effect: ${wsOverrideFailure}`);
 	}
 
 	const npmConsumerDir = join(temporaryRoot, 'npm-full');
@@ -979,7 +1008,7 @@ try {
 	console.log(
 		fastCheck
 			? 'Sei Global Wallet fast npm consumer checks passed.'
-			: 'Sei Global Wallet consumer checks passed: the wallet-only npm consumer audited clean, npm scoped patched bn.js while preserving Solana bn5/Jayson ws7, and both full consumers stayed within the accepted advisory waiver.'
+			: 'Sei Global Wallet consumer checks passed: the wallet-only npm consumer audited clean, the scoped ws override moved an older Viem onto the patched ws, npm scoped patched bn.js while preserving Solana bn5/Jayson ws7, and both full consumers stayed within the accepted advisory waiver.'
 	);
 } finally {
 	await rm(temporaryRoot, { force: true, recursive: true });
