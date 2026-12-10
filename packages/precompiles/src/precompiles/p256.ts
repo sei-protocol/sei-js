@@ -5,8 +5,8 @@ import type { Abi } from 'viem';
  *
  * @deprecated Sei Chain v6.9 retires the P256 precompile, and from the upgrade height every call
  * to it reverts. On v6.9 and later, use the EIP-7951 `P256VERIFY` precompile at
- * `0x0000000000000000000000000000000000000100`; {@link P256_PRECOMPILE_ABI} says how its input
- * and output differ. This export will be removed in the next major version.
+ * `0x0000000000000000000000000000000000000100`. The deprecation note on {@link P256_PRECOMPILE_ABI}
+ * says how its input and output differ. This export will be removed in the next major version.
  * @category Address
  */
 export const P256_PRECOMPILE_ADDRESS: `0x${string}` = '0x0000000000000000000000000000000000001011';
