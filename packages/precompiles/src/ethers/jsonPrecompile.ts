@@ -4,8 +4,8 @@ import { JSON_PRECOMPILE_ABI, JSON_PRECOMPILE_ADDRESS } from '../precompiles';
 /**
  * The ABI for the JSON precompile contract, used to create an Ethers contract.
  *
- * @deprecated Sei Chain v6.9 retires the JSON precompile. {@link JSON_PRECOMPILE_ABI} says what to
- * use instead. This export will be removed in the next major version.
+ * @deprecated Sei Chain v6.9 retires the JSON precompile. The deprecation note on {@link JSON_PRECOMPILE_ABI}
+ * says what to use instead. This export will be removed in the next major version.
  * @category ABI
  */
 export const ETHERS_JSON_PRECOMPILE_ABI = JSON_PRECOMPILE_ABI as InterfaceAbi;

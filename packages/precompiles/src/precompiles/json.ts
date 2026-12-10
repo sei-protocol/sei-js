@@ -4,8 +4,9 @@ import type { Abi } from 'viem';
  * The address of the JSON precompile contract.
  *
  * @deprecated Sei Chain v6.9 retires the JSON precompile, and from the upgrade height every call
- * to it reverts. Parse JSON in your own code instead; {@link JSON_PRECOMPILE_ABI} points contracts
- * at a Solidity library with the same methods. This export will be removed in the next major version.
+ * to it reverts. Parse JSON in your own code instead. The deprecation note on {@link JSON_PRECOMPILE_ABI}
+ * points contracts at a Solidity library with the same methods. This export will be removed in the next
+ * major version.
  * @category Address
  */
 export const JSON_PRECOMPILE_ADDRESS: `0x${string}` = '0x0000000000000000000000000000000000001003';
