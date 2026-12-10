@@ -27,7 +27,7 @@ This package exports:
 
 - Bank at `0x0000000000000000000000000000000000001001`
 - CosmWasm at `0x0000000000000000000000000000000000001002`
-- JSON at `0x0000000000000000000000000000000000001003`
+- JSON at `0x0000000000000000000000000000000000001003`. **Deprecated:** Sei Chain v6.9 retires it, and calls to it revert from the upgrade height. Parse JSON in your own code instead. Contracts can use the `JsonParser.sol` library from the [JSON precompile docs](https://docs.sei.io/evm/precompiles/json), which has the same four methods as internal functions.
 - Address association at `0x0000000000000000000000000000000000001004`
 - Staking at `0x0000000000000000000000000000000000001005`
 - Governance at `0x0000000000000000000000000000000000001006`
