@@ -219,7 +219,8 @@ const MAX_RETRY_WAIT = 30_000;
  * head passes an explicit `toBlock`.
  *
  * This reads `eth_getLogs`, which leaves out the logs Sei synthesises for
- * CosmWasm and pointer activity. `sei_getLogs` includes those.
+ * CosmWasm and pointer activity. sei-chain v6.7 removed `sei_getLogs`, the
+ * method that returned them.
  *
  * @example
  * ```ts

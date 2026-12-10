@@ -141,8 +141,8 @@ Public endpoints prune history, and how much they keep is up to each provider.
 A `fromBlock` older than a node keeps is refused with
 `requested fromBlock … is before earliest available block …`, so a backfill
 over months of history needs an archive node. The walk reads `eth_getLogs`,
-which leaves out the logs Sei synthesises for CosmWasm and pointer activity;
-`sei_getLogs` includes those.
+which leaves out the logs Sei synthesises for CosmWasm and pointer activity.
+sei-chain v6.7 removed `sei_getLogs`, the method that returned them.
 
 `blockRanges` gives the same fixed-width plan without making any requests, for
 estimating a backfill or handing ranges to a bounded worker pool where each
