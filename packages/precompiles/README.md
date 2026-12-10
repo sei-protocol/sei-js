@@ -35,7 +35,7 @@ This package exports:
 - Pointer view at `0x000000000000000000000000000000000000100A`
 - Pointer registration at `0x000000000000000000000000000000000000100B`
 - Solo migration at `0x000000000000000000000000000000000000100C`
-- P256 verification at `0x0000000000000000000000000000000000001011`
+- P256 verification at `0x0000000000000000000000000000000000001011`. **Deprecated:** Sei Chain v6.9 retires it, and calls to it revert from the upgrade height. On v6.9 and later, use the [EIP-7951](https://eips.ethereum.org/EIPS/eip-7951) `P256VERIFY` precompile at `0x0000000000000000000000000000000000000100`. It takes the same 160 bytes as raw calldata and returns the 32-byte word `1` for a valid signature. Before v6.9 that address is empty, so a call to it returns no data, the same as an invalid signature.
 
 Oracle and IBC are intentionally excluded: the [v6.6.1 Oracle implementation returns a retired error for every query](https://github.com/sei-protocol/sei-chain/blob/v6.6.1/precompiles/oracle/oracle.go#L85-L104), and [SIP-03 disabled IBC in both directions](https://docs.sei.io/learn/sip-03-migration#ibc-is-disabled). Calls to either cannot succeed on live Sei. Some ABI methods can also be disabled by chain governance. Check the [Sei precompile docs](https://docs.sei.io/evm/precompiles/example-usage) before using a deprecated module or method.
 
