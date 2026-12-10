@@ -1,0 +1,51 @@
+name: seidroid review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  seidroid:
+    # A pull_request run from a fork gets no OIDC token, which the review needs.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    uses: sei-protocol/seidroid/.github/workflows/review.yml@d83a3fe32dccb87f60628842854b4410c874107c # v0.4.0
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    with:
+      shadow: false
+      approve-on-success: true
+      allowed-bots: seidroid[bot]
+      # The review's sandbox has no network and no Bun, and its checkout leaves
+      # the registry's submodules empty, so install Bun into the sandbox's home
+      # and the dependencies first, then unpack each submodule at the commit the
+      # tree pins. The tree's .git is read-only there, so the submodules come
+      # from GitHub's archives rather than from git.
+      prepare: >-
+        curl --proto '=https' --tlsv1.2 -fsSL https://bun.sh/install | bash -s bun-v1.4.4 &&
+        ~/.bun/bin/bun install --frozen-lockfile --ignore-scripts &&
+        git config -f .gitmodules --get-regexp '\.path$' | while read -r key dir; do
+        url=$(git config -f .gitmodules --get "${key%.path}.url") && repo=${url#https://github.com/} &&
+        curl --proto '=https' --tlsv1.2 -fsSL "https://codeload.github.com/${repo%.git}/tar.gz/$(git rev-parse "HEAD:$dir")" |
+        tar -xzf - --strip-components=1 -C "$dir" || exit 1; done
+      extra-instructions: >-
+        Bun is in ~/.bun/bin, which is not on PATH, and the dependencies are
+        already installed, as there is no network; run
+        `export PATH="$HOME/.bun/bin:$PATH"` before using bun.
+        Run the checks in CI's order: `bun run check` (Biome and tsc),
+        `bun run build`, `bun run --cwd packages/registry check:artifact`,
+        `bun run test` and `bun run lint:pack:all`.
+        The registry's submodules hold their files at the commits the tree pins
+        but are not git checkouts, so `check:submodules` fails here; leave it
+        to CI.
