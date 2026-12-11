@@ -3,6 +3,10 @@ import { P256_PRECOMPILE_ABI, P256_PRECOMPILE_ADDRESS } from '../precompiles';
 
 /**
  * The ABI for the P256 precompile contract, used to create an Ethers contract.
+ *
+ * @deprecated Sei Chain v6.9 retires the P256 precompile. The deprecation note on {@link P256_PRECOMPILE_ABI}
+ * explains how to move to the EIP-7951 `P256VERIFY` precompile, which has no ABI. This export will be removed
+ * in the next major version.
  * @category ABI
  */
 export const ETHERS_P256_PRECOMPILE_ABI = P256_PRECOMPILE_ABI as InterfaceAbi;
@@ -14,6 +18,13 @@ export const ETHERS_P256_PRECOMPILE_ABI = P256_PRECOMPILE_ABI as InterfaceAbi;
  * call with `BAD_DATA`. The same error can mean that the precompile is unavailable, such
  * as on a non-Sei network or after governance disables it. Verify availability independently
  * before interpreting `BAD_DATA` as an invalid signature, and rethrow other errors.
+ *
+ * @deprecated Sei Chain v6.9 retires the P256 precompile, and from the upgrade height every call
+ * to it reverts. On v6.9 and later, send the same 160 bytes as raw calldata to the EIP-7951
+ * `P256VERIFY` precompile, as in
+ * `provider.call({ to: '0x0000000000000000000000000000000000000100', data: input })`, and compare
+ * the result with `zeroPadValue('0x01', 32)`. The deprecation note on {@link P256_PRECOMPILE_ABI}
+ * lists the other differences. This export will be removed in the next major version.
  *
  * @example
  * ```ts
