@@ -52,7 +52,7 @@
     },
     "packages/precompiles": {
       "name": "@sei-js/precompiles",
-      "version": "3.1.0",
+      "version": "3.2.0",
       "devDependencies": {
         "esbuild": "^0.28.2",
         "ethers": "^6.0.0",
@@ -74,7 +74,7 @@
     },
     "packages/sei-global-wallet": {
       "name": "@sei-js/sei-global-wallet",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "dependencies": {
         "@dynamic-labs/global-wallet-client": "^4.96.3",
         "@wallet-standard/wallet": "^1.1.0",
