@@ -1,5 +1,27 @@
 # @sei-js/sei-global-wallet
 
+## 2.0.3
+
+### Patch Changes
+
+- 84a1509: Verify consumers against a Viem inside Dynamic's new `^2.54.2` peer, and drop Viem's two `ws` advisories from the Bun waiver.
+
+  Dynamic published `@dynamic-labs/global-wallet-client@4.104.0` inside this package's `^4.96.3` range on November 3, raising the `viem` peer of the client and of `@dynamic-labs/ethereum-aa` from `^2.45.3` to `^2.54.2`. The consumer verifier still installed `viem@2.45.3`, so every nightly consumer run since then failed with `ERESOLVE` rather than on any change in this repository. Its full consumers now install a Viem inside `^2.54.2`.
+
+  Every Viem inside `^2.54.2` depends on an Ox whose Tempo `VirtualMaster` miner loads `node:worker_threads` for its Node worker pool, which Vite resolves and reports as externalized for browser compatibility. No wallet path reaches the miner and it is tree-shaken out of the bundle, so the verifier now tolerates that one warning from `ox/_esm/tempo/internal/virtualMasterPool.js`. It still fails if Vite externalizes `node:worker_threads` for any other module, or if a browser or edge bundle contains a `worker_threads` path.
+
+  Viem 2.54.2 and later pin `ws@8.21.0` or newer, outside both `GHSA-58qx-3vcg-4xpx` and `GHSA-96hv-2xvq-fx4p`, so the Bun AA consumer no longer reports them and they leave the Bun waiver. The scoped npm `ws` override stays in the [Required consumer overrides](https://github.com/sei-protocol/sei-js/blob/main/packages/sei-global-wallet/README.md#required-consumer-overrides) blocks for applications that still hold an older Viem.
+
+  No published dependency or peer range changes.
+
+- 630bca1: Move the scoped npm `ws` override to `8.23.1`, and verify consumers against `viem@2.58.10`.
+
+  The [Required consumer overrides](https://github.com/sei-protocol/sei-js/blob/main/packages/sei-global-wallet/README.md#required-consumer-overrides) npm blocks pinned `ws@8.21.0` under `viem`, which is inside the high-severity `GHSA-37g9-w4hg-h9qr` (CVSS 7.5): memory exhaustion through unbounded automatic pong responses in `ws` 8.0.0 through 8.22.2. Every Viem before 2.58.10, back to 2.7.12, pins an affected `ws` exactly. Viem 2.58.10, published on December 4, moved its own pin to `ws@8.23.1`, so the old override was holding current Viem on the affected release. The blocks now pin `ws@8.23.1`, which also covers every older Viem; if you copied the earlier blocks, update that entry. On Viem 2.58.10 the override changes nothing. Because it pins exactly, it would hold a later Viem that pins a newer `ws` back on `8.23.1`, so raise or drop it when you upgrade to one.
+
+  The consumer verifier's full consumers now install `viem@2.58.10`, because Bun cannot scope the `ws` override and every earlier Viem leaves the Bun consumer on an affected `ws`. The [Optional peer versions](https://github.com/sei-protocol/sei-js/blob/main/packages/sei-global-wallet/README.md#optional-peer-versions) table lists it as the verified version.
+
+  No published dependency or peer range changes.
+
 ## 2.0.2
 
 ### Patch Changes

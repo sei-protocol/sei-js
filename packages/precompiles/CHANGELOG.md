@@ -1,5 +1,25 @@
 # @sei-js/precompiles
 
+## 3.2.0
+
+### Minor Changes
+
+- 16e8e07: Deprecate the JSON precompile exports: `JSON_PRECOMPILE_ADDRESS`, `JSON_PRECOMPILE_ABI`, `ETHERS_JSON_PRECOMPILE_ABI` and `getJSONPrecompileEthersV6Contract`.
+
+  Sei Chain v6.9 retires Sei's JSON precompile at `0x0000000000000000000000000000000000001003` ([sei-chain#5089](https://github.com/sei-protocol/sei-chain/pull/5089)). From the upgrade height, every call to it reverts with `json precompile is retired; parse JSON in the calling contract instead, see https://docs.sei.io/evm/precompiles/json`. That page is where `JsonParser.sol` gets published: a Solidity library with the precompile's four methods as internal functions, under the same names and with the same arguments. A contract switches by calling `JsonParser.extractAsBytes(...)` where it called `IJson(0x…1003).extractAsBytes(...)` and redeploying, and pays execution gas instead of 100 gas per JSON byte. Off-chain code can parse the JSON itself.
+
+  The exports keep working against networks before v6.9 and will be removed in the next major version. No dependency or peer range changes.
+
+- 0e8c634: Deprecate the P256 precompile exports: `P256_PRECOMPILE_ADDRESS`, `P256_PRECOMPILE_ABI`, `ETHERS_P256_PRECOMPILE_ABI` and `getP256PrecompileEthersV6Contract`.
+
+  Sei Chain v6.9 retires Sei's custom P256 precompile at `0x0000000000000000000000000000000000001011` ([sei-chain#5062](https://github.com/sei-protocol/sei-chain/pull/5062)). From the upgrade height, every call to it reverts with `p256 precompile is retired; use the EIP-7951 P256VERIFY precompile at 0x0000000000000000000000000000000000000100`. Osaka activates that standard precompile in the same upgrade. It takes the same 160 bytes (digest, `r`, `s`, public key `x` and `y`) as raw calldata rather than wrapped in `verify(bytes)`, returns the 32-byte word `1` for a valid signature rather than that word ABI-encoded as `bytes`, and costs 6,900 gas rather than 3,450. Until a network runs v6.9, `0x…1011` still verifies there and `0x…0100` is empty, so a call to `0x…0100` returns no data for every signature.
+
+  The exports keep working against networks before v6.9 and will be removed in the next major version. No dependency or peer range changes.
+
+### Patch Changes
+
+- 0e8c634: Stop pointing readers of the log walk at `sei_getLogs`. The README and the `streamLogsInRange` docs said it returns the logs Sei synthesises for CosmWasm and pointer activity, which `eth_getLogs` leaves out, but sei-chain v6.7 removed it.
+
 ## 3.1.0
 
 ### Minor Changes
