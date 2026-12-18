@@ -240,7 +240,7 @@ const fullConsumerManifest = (tarball: string, packageManager: 'bun' | 'npm', dy
 	devDependencies: {
 		esbuild: '0.28.2',
 		typescript: '5.9.3',
-		vite: '8.2.4'
+		vite: '8.2.6'
 	},
 	overrides: packageManager === 'npm' ? npmSafeOverrides : baseSafeOverrides
 });
