@@ -47,13 +47,6 @@ describe('toAssociateArgs', () => {
 		expect((await addressesAssociateLinks(calldata)).evmAddress).toBe(wallet.address as Hex);
 	});
 
-	it('links the signer of a message with a lone surrogate, which viem signs and encodes as U+FFFD', async () => {
-		const message = 'half a pair: \ud83d';
-		const signature = await account.signMessage({ message });
-
-		expect((await addressesAssociateLinks(encodeAssociate(toAssociateArgs({ message, signature })))).evmAddress).toBe(account.address);
-	});
-
 	it('prefixes the message with its length in UTF-8 bytes', async () => {
 		for (const [message, bytes] of [
 			['hi', 2],
@@ -145,6 +138,9 @@ describe('toAssociateArgs', () => {
 
 	it.each([
 		['a message that is not a string', { message: 42, signature: signatureOf(1n, 1n, 27) }, /message must be the string that was signed, received number/],
+		// viem signs and encodes an unpaired surrogate as U+FFFD, ethers as CESU-8 or not at all.
+		['a message with an unpaired high surrogate', { message: 'half a pair: \ud83d', signature: signatureOf(1n, 1n, 27) }, /unpaired surrogate at index 13/],
+		['a message with an unpaired low surrogate', { message: '\ude80 is the other half', signature: signatureOf(1n, 1n, 27) }, /unpaired surrogate at index 0/],
 		['a signature that is not hex', { message: 'hi', signature: 'not a signature' }, /received 'not a signature'/],
 		['a signature as bytes', { message: 'hi', signature: new Uint8Array(65) }, /received a Uint8Array of 65 bytes/],
 		['a 64-byte compact signature', { message: 'hi', signature: `0x${word(1n)}${word(1n)}` }, /received 64 bytes$/],

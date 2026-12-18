@@ -44,13 +44,16 @@ const CURVE_ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0
  *   is the same signature by the same key.
  *
  * A signature that doesn't match `customMessage` doesn't revert. The precompile recovers some
- * other key from it and links that key's addresses instead, so pass exactly the string that was
- * signed, and check what will be linked before sending: simulate the call, whose result is
- * `[seiAddr, evmAddr]`, or recover the addresses from the signature first.
+ * other key from it and links that key's addresses instead. That happens when the string passed
+ * here isn't exactly the one that was signed, and when a smart account (ERC-1271) signs with an
+ * owner's key over a hash of its own, which looks like any other 65-byte signature. So compare
+ * what will be linked with the account you expect before sending: simulate the call, whose result
+ * is `[seiAddr, evmAddr]`, or recover the addresses from the signature first.
  *
- * Only a signature by the account's own secp256k1 key can be associated, so smart account
- * signatures (ERC-1271, ERC-6492) are refused. `associate` takes the message as a string, so a
- * message signed as raw bytes can't be passed to it.
+ * A signature longer than 65 bytes, as most smart account signatures (ERC-1271, ERC-6492) are, is
+ * refused, since `associate` recovers a secp256k1 key from it. So is a message with an unpaired
+ * surrogate, which libraries and wallets encode to different bytes. `associate` takes the message
+ * as a string, so a message signed as raw bytes can't be passed to it.
  *
  * @example
  * ```ts
@@ -83,6 +86,7 @@ const CURVE_ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0
  * const addressPrecompile = getAddressPrecompileEthersV6Contract(relayer);
  * const args = toAssociateArgs({ message, signature });
  * const [seiAddress, evmAddress] = await addressPrecompile.associate.staticCall(...args);
+ * if (evmAddress !== (await signer.getAddress())) throw new Error('The signature is not from this account');
  * await addressPrecompile.associate(...args);
  * ```
  *
@@ -91,6 +95,12 @@ const CURVE_ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0
 export function toAssociateArgs({ message, signature }: ToAssociateArgsParameters): AssociateArgs {
 	if (typeof message !== 'string') {
 		throw new TypeError(`message must be the string that was signed, received ${describe(message)}`);
+	}
+	const unpaired = /\p{Cs}/u.exec(message);
+	if (unpaired) {
+		throw new TypeError(
+			`message must be well-formed text, but has an unpaired surrogate at index ${unpaired.index}, which libraries and wallets encode to different bytes`
+		);
 	}
 	if (typeof signature !== 'string' || !/^0x[0-9a-fA-F]{130}$/.test(signature)) {
 		throw new TypeError(`signature must be the 65-byte hex signature personal_sign returns, received ${describeSignature(signature)}`);

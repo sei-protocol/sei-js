@@ -113,6 +113,7 @@ is for linking an account that hasn't sent one, without it needing gas: the acco
 relayer submits the signature and pays. `toAssociateArgs` turns the signature into the arguments:
 
 ```ts
+import { isAddressEqual } from 'viem';
 import { ADDRESS_PRECOMPILE_ABI, ADDRESS_PRECOMPILE_ADDRESS, toAssociateArgs } from '@sei-js/precompiles/viem';
 
 const message = 'Link my EVM and Sei addresses';
@@ -126,11 +127,12 @@ const { request, result } = await publicClient.simulateContract({
 	args: toAssociateArgs({ message, signature })
 });
 // result is [seiAddr, evmAddr]: the addresses the call will link
+if (!isAddressEqual(result[1], account.address)) throw new Error('The signature is not from this account');
 await relayerClient.writeContract(request);
 ```
 
 With ethers, spread the same arguments into `getAddressPrecompileEthersV6Contract(relayer).associate(...args)`,
-and read what it will link with `associate.staticCall(...args)` first.
+after checking the address `associate.staticCall(...args)` returns the same way.
 
 What `toAssociateArgs` gets right, which a hand-built call easily gets wrong:
 
@@ -145,10 +147,12 @@ What `toAssociateArgs` gets right, which a hand-built call easily gets wrong:
   backends don't, is flipped there.
 
 A wrong `customMessage` doesn't revert. The precompile recovers some other key from the signature
-and links that key's addresses instead, so pass exactly the string that was signed and check the
-simulated result before sending. A smart account (ERC-1271 or ERC-6492) signature can't be
-associated, since `associate` recovers a secp256k1 key from it, and an account that is already
-linked reverts.
+and links that key's addresses instead. That happens when the string passed isn't exactly the one
+that was signed, and when a smart account (ERC-1271) signs with an owner's key over a hash of its
+own, which looks like any other 65-byte signature, so check the simulated result before sending
+every time. Signatures longer than 65 bytes, as most smart account signatures are, are refused,
+and so are messages with an unpaired surrogate, which libraries encode to different bytes. An
+account that is already linked reverts.
 
 ## Reading logs across a block range
 
