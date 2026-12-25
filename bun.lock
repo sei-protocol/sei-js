@@ -32,7 +32,7 @@
     },
     "packages/mcp-server": {
       "name": "@sei-js/mcp-server",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "bin": "./bin/mcp-server.js",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.32.0",
