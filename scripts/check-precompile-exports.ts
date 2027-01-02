@@ -2,7 +2,7 @@
  * Smoke-check that documented @sei-js/precompiles subpath exports resolve
  * from the built output. Run after `bun run build`.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -66,6 +66,52 @@ for (const name of ['getLogsInRange', 'streamLogsInRange', 'blockRanges'] as con
 }
 if (viemModule.MAX_GET_LOGS_BLOCK_RANGE !== 2000n || rootModule.MAX_GET_LOGS_BLOCK_RANGE !== viemModule.MAX_GET_LOGS_BLOCK_RANGE) {
 	missing.push('MAX_GET_LOGS_BLOCK_RANGE missing or invalid');
+}
+if (typeof rootModule.toAssociateArgs !== 'function') {
+	missing.push('toAssociateArgs is not a function');
+}
+if (rootModule.toAssociateArgs !== viemModule.toAssociateArgs || rootModule.toAssociateArgs !== ethersModule.toAssociateArgs) {
+	missing.push('root, viem and ethers subpaths do not share toAssociateArgs identity');
+}
+for (const name of ['publicKeyToSeiAddress', 'recoverMessageAddresses', 'recoverTypedDataAddresses'] as const) {
+	if (typeof viemModule[name] !== 'function') {
+		missing.push(`${name} is not a function`);
+	}
+	if (rootModule[name] !== viemModule[name]) {
+		missing.push(`root and viem subpaths do not share ${name} identity`);
+	}
+}
+for (const name of ['computeSeiAddress', 'recoverAddresses'] as const) {
+	if (typeof ethersModule[name] !== 'function') {
+		missing.push(`${name} is not a function`);
+	}
+	if (rootModule[name] !== ethersModule[name]) {
+		missing.push(`root and ethers subpaths do not share ${name} identity`);
+	}
+}
+
+// Both peers are declared, but the ethers subpath has to load without viem installed and the
+// viem subpath without ethers, so neither may reach the other library through a shared chunk.
+const packagesImportedBy = (file: string, seen = new Set<string>()): Set<string> => {
+	const packages = new Set<string>();
+	if (seen.has(file)) return packages;
+	seen.add(file);
+	for (const [, specifier] of readFileSync(file, 'utf8').matchAll(/\b(?:from|import)\s*"([^"]+)"/g)) {
+		if (specifier.startsWith('.')) {
+			for (const name of packagesImportedBy(join(dirname(file), specifier), seen)) packages.add(name);
+		} else {
+			packages.add(specifier.split('/')[0]);
+		}
+	}
+	return packages;
+};
+for (const [subpath, other] of [
+	['ethers', 'viem'],
+	['viem', 'ethers']
+] as const) {
+	if (packagesImportedBy(join(pkgDir, `dist/${subpath}/index.js`)).has(other)) {
+		missing.push(`the ${subpath} subpath imports ${other}`);
+	}
 }
 if (!precompilesModule.BANK_PRECOMPILE_ADDRESS) {
 	missing.push('BANK_PRECOMPILE_ADDRESS missing');

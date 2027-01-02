@@ -1,3 +1,4 @@
+export * from '../signing';
 export * from './addressPrecompile';
 export * from './bankPrecompile';
 export * from './distributionPrecompile';
@@ -6,6 +7,7 @@ export * from './jsonPrecompile';
 export * from './p256Precompile';
 export * from './pointerPrecompile';
 export * from './pointerviewPrecompile';
+export * from './signing';
 export * from './soloPrecompile';
 export * from './stakingPrecompile';
 export * from './wasmPrecompile';
